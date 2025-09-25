@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserType {
+  USER
+  STAFF
+  ADMIN
+  SUPER_ADMIN
+}
+
+model User {
+  id             String           @id @default(uuid())
+  email          String           @unique
+  name           String
+  phone          String?          @unique
+  passwordHash   String
+  userType       UserType         @default(USER)
+  complaints     Complaint[]
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  PickupSchedule PickupSchedule[]
+}
+
+model SuperAdmin {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Complaint {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  location    String
+  category    String
+  imageUrls   String[]
+  latitude    Float?
+  longitude   Float?
+  status      String   @default("pending")
+  upvotes     Int      @default(0)
+  downvotes   Int      @default(0)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model PickupSchedule {
+  id                  String   @id @default(uuid())
+  userId              String
+  user                User     @relation(fields: [userId], references: [id])
+  wasteTypes          String[]
+  estimatedWeight     Float
+  address             String
+  specialInstructions String?
+  preferredDate       DateTime
+  timeSlot            String
+  status              String   @default("pending")
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model Map {
+  id          String  @id @default(uuid())
+  name        String
+  coordinates String
+  description String?
+}
